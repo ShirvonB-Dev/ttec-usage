@@ -1,0 +1,14 @@
+# Local secrets and settings - never commit
+.ttec_token.json
+config.json
+.ttec_write_test
+
+# Exported data, if you point --out inside the repo
+*.csv
+raw/
+accounts_latest.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
