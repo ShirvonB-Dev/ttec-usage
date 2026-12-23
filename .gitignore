@@ -12,3 +12,8 @@ accounts_latest.json
 __pycache__/
 *.pyc
 .venv/
+
+# Desktop app build output
+build/
+dist/
+*.spec

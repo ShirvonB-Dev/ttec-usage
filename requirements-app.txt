@@ -1,0 +1,2 @@
+# Only needed for the desktop app (ttec_app.py). The CLI exporter uses the standard library only.
+pywebview>=5.0

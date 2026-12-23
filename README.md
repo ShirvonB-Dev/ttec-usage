@@ -12,14 +12,50 @@ Each run merges new rows into the existing CSVs, so you build up a history beyon
 
 > **Unofficial.** This project is not affiliated with or endorsed by T&TEC. It uses the portal's internal API, which can change without notice. Use it only with your own account, and check T&TEC's terms of service.
 
-## Requirements
+## Desktop app
+
+`ttec_app.py` is a Windows app with a sign-in screen and a usage dashboard. It shows:
+
+- **This billing cycle so far:** kWh since your last bill, with the estimated energy charge
+- **Tiles** for the latest daily read, the last 7 days compared with the 7 before, T&TEC's rolling daily average, and your last bill
+- **Daily usage chart** (14 days, 30 days or all), with your average marked and estimated reads shown in a lighter color
+- **Bill history chart**, switchable between cost (TTD) and usage (kWh). Hover over a bar to see the bill's breakdown.
+- **Table view** under each chart
+- **CSV export** to a folder you choose, on demand or automatically on every refresh
+
+It follows your Windows light or dark mode.
+
+### Run it
+
+Either build a single `.exe`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build_exe.ps1
+```
+
+This creates `dist\TTEC Usage.exe`, which you can copy anywhere and pin to Start or the taskbar. Or run it from source:
+
+```powershell
+pip install -r requirements-app.txt
+python ttec_app.py
+```
+
+To look around with sample data and no sign-in, run `"TTEC Usage.exe" --demo`. Add `--debug` to open the developer tools.
+
+The app uses the Microsoft Edge WebView2 runtime, which comes with Windows 10 and 11. Sign-in works the same as in the CLI: email and password, then a verification code if T&TEC asks for one. "Keep me signed in" stores your login in Windows Credential Manager.
+
+When the app runs as an `.exe`, its settings and token are stored in `%LOCALAPPDATA%\TTEC Usage`. When you run it from source, they sit next to the scripts, shared with the CLI.
+
+## Command-line exporter
+
+### Requirements
 
 - Windows (credentials are stored in Windows Credential Manager)
 - Python 3.9+ (standard library only, nothing to install)
 - A T&TEC portal account that signs in with **email and password**. Google, Apple and Microsoft sign-in are not supported.
 - At least one linked account with Energy Usage available in the portal
 
-## Setup
+### Setup
 
 ```powershell
 git clone https://github.com/ShirvonB-Dev/ttec-usage.git
@@ -33,7 +69,7 @@ python ttec_usage.py --setup
 2. A verification code, if T&TEC sends one by email.
 3. **The output folder** where the data should go. This can be a local folder, a mapped drive or a network share (`\\server\share\TTEC`). The script checks that it can write there before saving it.
 
-## Usage
+### Usage
 
 ```powershell
 python ttec_usage.py                         # export to your saved folder
@@ -45,7 +81,7 @@ python ttec_usage.py -v                      # verbose logging
 
 The output folder is chosen in this order: `--out`, then the `TTEC_OUT` environment variable, then the folder saved by `--setup`.
 
-## Output
+### Output
 
 ```
 <output folder>/
@@ -58,7 +94,7 @@ The output folder is chosen in this order: `--out`, then the `TTEC_OUT` environm
 
 `accounts_latest.json` and the CSVs contain your account details. Keep the output folder private.
 
-## Run it daily
+### Run it daily
 
 Run `--setup` first, then create a scheduled task as your own Windows user:
 

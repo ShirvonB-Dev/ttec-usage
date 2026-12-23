@@ -48,8 +48,13 @@ from pathlib import Path
 API_BASE = "https://portal-api.ttec.co.tt/api"
 USAGE_URL = "https://ttec.screamingpower.ca/usage"
 CRED_TARGET = "ttec_usage_portal"
-TOKEN_FILE = Path(__file__).with_name(".ttec_token.json")
-CONFIG_FILE = Path(__file__).with_name("config.json")
+if getattr(sys, "frozen", False):  # packaged .exe: keep state in the user's app data
+    STATE_DIR = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "TTEC Usage"
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+else:
+    STATE_DIR = Path(__file__).resolve().parent
+TOKEN_FILE = STATE_DIR / ".ttec_token.json"
+CONFIG_FILE = STATE_DIR / "config.json"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ttec-usage-export/1.0"
 
 log = logging.getLogger("ttec")
@@ -181,24 +186,36 @@ def _needs_2fa(err: ApiError) -> bool:
     return "twofactor" in json.dumps(err.body).lower().replace("_", "").replace(" ", "")
 
 
-def login(email, password, interactive):
-    body = {"email": email, "password": password, "twoFactorCode": None}
+class TwoFactorRequired(Exception):
+    """T&TEC wants a verification code; call login_request again with code=..."""
+
+
+def login_request(email, password, code=None):
+    """Log in once. Raises TwoFactorRequired if T&TEC asks for a code."""
+    body = {"email": email, "password": password, "twoFactorCode": code or None}
     try:
         return _store_token(http("POST", f"{API_BASE}/identity/login", json_body=body))
     except ApiError as e:
-        if not _needs_2fa(e):
-            raise
+        if _needs_2fa(e):
+            raise TwoFactorRequired() from None
+        raise
+
+
+def login(email, password, interactive):
+    try:
+        return login_request(email, password)
+    except TwoFactorRequired:
         if not interactive:
             raise SystemExit(
                 "T&TEC asked for a two-factor code. Run 'python ttec_usage.py' once "
                 "in a terminal to enter it; scheduled runs will then reuse the saved token."
             )
         log.info("T&TEC sent a verification code (check your email/phone).")
-        body["twoFactorCode"] = input("Verification code: ").strip()
-        return _store_token(http("POST", f"{API_BASE}/identity/login", json_body=body))
+        return login_request(email, password, input("Verification code: ").strip())
 
 
-def get_access_token(interactive: bool) -> str:
+def saved_token():
+    """Access token from the cache (refreshing if needed), or None. Never prompts."""
     tok = _load_token()
     if tok and tok.get("expiresAt") and dt.datetime.fromisoformat(tok["expiresAt"]) > dt.datetime.now():
         return tok["accessToken"]
@@ -209,7 +226,14 @@ def get_access_token(interactive: bool) -> str:
                 http("POST", f"{API_BASE}/identity/refresh", json_body={"refreshToken": tok["refreshToken"]})
             )["accessToken"]
         except ApiError as e:
-            log.info("Token refresh failed (%s); logging in again.", e.status)
+            log.info("Token refresh failed (%s).", e.status)
+    return None
+
+
+def get_access_token(interactive: bool) -> str:
+    token = saved_token()
+    if token:
+        return token
 
     email, password = cred_load()
     if not email:
@@ -296,12 +320,18 @@ def merge_csv(path: Path, rows: list, key: str, fields: list) -> int:
     return len(existing) - before
 
 
-def export_account(sp_id, label, out: Path, stamp: str):
+def fetch_usage(sp_id) -> dict:
     data = http("POST", USAGE_URL, form={"accountNumber": sp_id})
     if not isinstance(data, dict):
         raise RuntimeError(f"Unexpected usage response: {str(data)[:200]}")
     if data.get("error"):
         raise RuntimeError(f"Usage service error: {data.get('message')}")
+    return data
+
+
+def export_account(sp_id, label, out: Path, stamp: str, data: dict | None = None):
+    if data is None:
+        data = fetch_usage(sp_id)
 
     acct_dir = out / safe(label)
     (acct_dir / "raw").mkdir(parents=True, exist_ok=True)
