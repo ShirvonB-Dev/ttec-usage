@@ -5,198 +5,288 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T&amp;TEC Usage</title>
 <style>
+  /* ============ tokens ============ */
   :root {
     color-scheme: light;
-    --page: #f9f9f9;
+    --page: #f6f6f4;
     --surface: #ffffff;
-    --surface-2: #f3f3f3;
+    --surface-2: #f1f1ef;
+    --surface-3: #e9e9e6;
     --ink: #191919;
-    --ink-2: #666666;
-    --grid: #e7e7e7;
-    --axis: #c2c2c2;
-    --border: rgba(11, 11, 11, 0.10);
+    --ink-2: #5f5f5c;
+    --ink-3: #6e6e6a;
+    --grid: #ececea;
+    --axis: #c2c2bf;
+    --border: rgba(11, 11, 11, 0.09);
+    --border-strong: rgba(11, 11, 11, 0.16);
     --series: #257de0;
     --series-est: #84b9f3;
+    --series-soft: rgba(37, 125, 224, 0.12);
     --accent: #2370cd;
     --accent-ink: #ffffff;
     --good: #006c10;
     --bad: #c93334;
     --focus: #257de0;
-    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.04);
+    --shadow: 0 1px 2px rgba(20, 20, 16, .04), 0 4px 14px -6px rgba(20, 20, 16, .08);
+    --shadow-pop: 0 2px 4px rgba(20, 20, 16, .06), 0 12px 32px -8px rgba(20, 20, 16, .22);
+    --radius: 12px;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       color-scheme: dark;
-      --page: #0b0b0b;
-      --surface: #191919;
-      --surface-2: #232323;
+      --page: #0d0d0d;
+      --surface: #181818;
+      --surface-2: #212121;
+      --surface-3: #2a2a2a;
       --ink: #efefef;
-      --ink-2: #9c9c9c;
-      --grid: #303030;
+      --ink-2: #a3a3a0;
+      --ink-3: #8f8f8b;
+      --grid: #2a2a2a;
       --axis: #474747;
-      --border: rgba(255, 255, 255, 0.10);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
       --series: #338ced;
       --series-est: #1757ac;
+      --series-soft: rgba(51, 140, 237, 0.16);
       --accent: #338ced;
       --accent-ink: #0b0b0b;
       --good: #53c556;
       --bad: #eb6263;
       --focus: #519ced;
-      --shadow: none;
+      --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset;
+      --shadow-pop: 0 2px 6px rgba(0, 0, 0, .4), 0 16px 40px -8px rgba(0, 0, 0, .6);
     }
   }
+
+  /* ============ base & browser surfaces ============ */
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
     background: var(--page); color: var(--ink);
-    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
+    scrollbar-color: var(--surface-3) transparent;
   }
+  ::selection { background: var(--series-soft); color: var(--ink); }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 8px; border: 3px solid var(--page); }
+  ::-webkit-scrollbar-track { background: transparent; }
+  input { caret-color: var(--accent); }
   button, input, select { font: inherit; color: inherit; }
   .hidden { display: none !important; }
-  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  .num { font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { text-wrap: balance; }
 
-  /* ---------- buttons & inputs ---------- */
+  /* ============ controls ============ */
   .btn {
     display: inline-flex; align-items: center; gap: 6px;
-    height: 34px; padding: 0 14px; border-radius: 8px;
+    height: 32px; padding: 0 12px; border-radius: 8px;
     border: 1px solid var(--border); background: var(--surface); cursor: pointer;
-    white-space: nowrap;
+    white-space: nowrap; font-size: 13px;
+    transition: background-color .15s var(--ease), border-color .15s var(--ease), transform .15s var(--ease);
   }
-  .btn:hover { background: var(--surface-2); }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .btn:active { transform: translateY(1px); }
   .btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
-  .btn.primary:hover { filter: brightness(1.06); }
-  .btn:disabled { opacity: .55; cursor: default; }
-  .btn svg { width: 16px; height: 16px; }
-  .field { display: grid; gap: 6px; margin-bottom: 14px; }
-  .field label { font-size: 13px; color: var(--ink-2); }
+  .btn.primary:hover { background: var(--accent); filter: brightness(1.07); }
+  .btn.ghost { border-color: transparent; background: transparent; }
+  .btn.ghost:hover { background: var(--surface-2); }
+  .btn:disabled { opacity: .5; cursor: default; transform: none; }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+  .btn.busy svg { animation: spin .8s linear infinite; }
+  .field { display: grid; gap: 6px; margin-bottom: var(--s-4); }
+  .field label { font-size: 13px; color: var(--ink-2); font-weight: 500; }
   .field input {
     height: 40px; padding: 0 12px; border-radius: 8px;
-    border: 1px solid var(--border); background: var(--surface);
+    border: 1px solid var(--border-strong); background: var(--surface);
+    transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
   }
-  .field input:focus { outline: 2px solid var(--focus); outline-offset: -1px; }
-  .check { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; cursor: pointer; }
-  .check input { width: 16px; height: 16px; accent-color: var(--accent); }
-  .error { color: var(--bad); font-size: 13px; min-height: 18px; margin: 4px 0 10px; }
+  .field input:hover { border-color: var(--axis); }
+  .field input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px var(--series-soft); }
+  .field input.code { font-size: 22px; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; height: 52px; }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; cursor: pointer; user-select: none; }
+  .check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+  .error { color: var(--bad); font-size: 13px; min-height: 20px; margin: var(--s-2) 0 var(--s-3); }
+  .seg { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--surface-2); gap: 2px; }
+  .seg button {
+    border: 0; background: transparent; height: 28px; padding: 0 12px; border-radius: 7px;
+    cursor: pointer; font-size: 13px; color: var(--ink-2);
+    transition: background-color .15s var(--ease), color .15s var(--ease);
+  }
+  .seg button:hover { color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .linkish { background: none; border: 0; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--axis); cursor: pointer; padding: 0; font-size: 13px; }
+  .linkish:hover { color: var(--ink); text-decoration-color: currentColor; }
 
-  /* ---------- auth screens ---------- */
-  .auth { min-height: 100%; display: grid; place-items: center; padding: 24px; }
-  .card {
-    width: 380px; max-width: 100%; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 28px; box-shadow: var(--shadow);
+  /* ============ sign in ============ */
+  .auth { min-height: 100%; display: grid; place-items: center; padding: var(--s-5); }
+  .auth-card {
+    width: 400px; max-width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px 32px 26px; box-shadow: var(--shadow-pop);
+    animation: rise .35s var(--ease) both;
   }
-  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
-  .brand-mark {
-    width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
-    background: var(--accent); color: var(--accent-ink);
-  }
-  .brand-mark svg { width: 20px; height: 20px; }
-  .brand h1 { font-size: 18px; margin: 0; }
-  .card p.sub { margin: 0 0 20px; color: var(--ink-2); font-size: 13px; }
-  .card .btn.primary { width: 100%; justify-content: center; height: 40px; margin-top: 4px; }
-  .fineprint { margin-top: 18px; font-size: 12px; color: var(--ink-2); text-align: center; }
-  .linkish { background: none; border: 0; color: var(--ink-2); text-decoration: underline; cursor: pointer; padding: 0; font-size: 13px; }
+  .mark { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); flex: none; }
+  .mark svg { width: 20px; height: 20px; }
+  .auth-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; font-weight: 600; font-size: 15px; }
+  .auth-brand .mark { width: 30px; height: 30px; border-radius: 8px; }
+  .auth-brand .mark svg { width: 17px; height: 17px; }
+  .auth-card h1 { font-size: 22px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .auth-card p.sub { margin: 0 0 var(--s-5); color: var(--ink-2); }
+  .auth-card .btn.primary { width: 100%; justify-content: center; height: 42px; font-size: 14px; }
+  .fineprint { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--grid); font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+  .auth-row { display: flex; justify-content: space-between; align-items: center; margin-top: var(--s-4); }
 
-  /* ---------- loading ---------- */
-  .loading { min-height: 100%; display: grid; place-items: center; color: var(--ink-2); }
-  .spinner {
-    width: 28px; height: 28px; margin: 0 auto 12px; border-radius: 50%;
-    border: 3px solid var(--grid); border-top-color: var(--series); animation: spin .9s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ---------- dashboard ---------- */
+  /* ============ dashboard shell ============ */
   .topbar {
-    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
-    padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: var(--s-2);
+    padding: 10px var(--s-5); background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--border);
   }
-  .topbar .brand { margin: 0; }
-  .topbar .brand h1 { font-size: 16px; }
-  .topbar .spacer { flex: 1; }
-  .updated { color: var(--ink-2); font-size: 12px; }
-  select.account {
-    height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); padding: 0 10px;
+  .topbar .mark { width: 30px; height: 30px; border-radius: 8px; }
+  .topbar .mark svg { width: 17px; height: 17px; }
+  .app-name { font-weight: 600; font-size: 15px; margin-left: 4px; }
+  .account-chip { color: var(--ink-2); font-size: 13px; padding-left: var(--s-3); margin-left: var(--s-2); border-left: 1px solid var(--border); }
+  select.account { height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); padding: 0 8px; margin-left: var(--s-2); }
+  .spacer { flex: 1; }
+  .updated { color: var(--ink-3); font-size: 12px; margin-right: var(--s-2); }
+  .menu-wrap { position: relative; }
+  .menu {
+    position: absolute; right: 0; top: calc(100% + 6px); width: 260px; padding: 6px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-pop);
+    animation: rise .18s var(--ease) both;
   }
-  main { max-width: 1280px; margin: 0 auto; padding: 20px 24px 32px; display: grid; gap: 16px; }
-  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
-  .banner { border-radius: 10px; padding: 10px 14px; font-size: 13px; background: var(--surface-2); color: var(--ink); }
+  .menu button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+  .menu button:hover { background: var(--surface-2); }
+  .menu button small { display: block; color: var(--ink-3); font-size: 12px; margin-top: 1px; }
+  .menu hr { border: 0; border-top: 1px solid var(--grid); margin: 4px 0; }
 
-  .summary { display: grid; grid-template-columns: 1.3fr repeat(4, 1fr); gap: 16px; }
-  .hero .label, .tile .label { color: var(--ink-2); font-size: 13px; }
-  .hero .value { font-size: 52px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; margin: 6px 0 4px; }
-  .hero .value small { font-size: 18px; font-weight: 500; color: var(--ink-2); margin-left: 4px; letter-spacing: 0; }
-  .hero .meta { color: var(--ink-2); font-size: 13px; }
-  .hero .meta strong { color: var(--ink); font-weight: 600; }
-  .tile .value { font-size: 26px; font-weight: 600; margin: 6px 0 2px; }
-  .tile .value small { font-size: 14px; font-weight: 500; color: var(--ink-2); margin-left: 3px; }
-  .tile .meta { color: var(--ink-2); font-size: 12px; }
+  main { max-width: 1320px; margin: 0 auto; padding: var(--s-5) var(--s-5) var(--s-6); display: grid; gap: var(--s-4); }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); min-width: 0; }
+  .banner { border-radius: 10px; padding: 10px 14px; font-size: 13px; background: var(--surface-2); border: 1px solid var(--border); }
+
+  .panel-head { display: flex; align-items: flex-start; gap: var(--s-3); flex-wrap: wrap; }
+  .panel-head h2 { font-size: 15px; line-height: 1.3; margin: 0; font-weight: 600; }
+  .panel-head .desc { color: var(--ink-2); font-size: 12.5px; margin-top: 2px; }
+
+  /* daily stats line */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--s-5) 0 var(--s-4); }
+  .stat { padding: 0 var(--s-5); border-left: 1px solid var(--grid); min-width: 0; }
+  .stat:first-child { padding-left: 0; border-left: 0; }
+  .stat .k { color: var(--ink-2); font-size: 12.5px; }
+  .stat .v { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin: 4px 0 2px; white-space: nowrap; }
+  .stat .v small { font-size: 13px; font-weight: 500; color: var(--ink-2); margin-left: 3px; letter-spacing: 0; }
+  .stat .m { color: var(--ink-2); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .delta { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; }
   .delta.up { color: var(--bad); }
   .delta.down { color: var(--good); }
-  .delta svg { width: 12px; height: 12px; }
-  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--surface-2); color: var(--ink-2); margin-left: 4px; }
+  .delta svg { width: 10px; height: 10px; }
+  .tag { display: inline-block; font-size: 11px; line-height: 16px; padding: 0 6px; border-radius: 4px; background: var(--surface-2); color: var(--ink-2); margin-left: 6px; vertical-align: 1px; }
 
-  .chart-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
-  .chart-head h2 { font-size: 15px; margin: 0; }
-  .chart-head .desc { color: var(--ink-2); font-size: 12px; margin-top: 2px; }
-  .chart-head .spacer { flex: 1; }
-  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-  .seg button { border: 0; background: var(--surface); height: 30px; padding: 0 12px; cursor: pointer; font-size: 13px; color: var(--ink-2); }
-  .seg button + button { border-left: 1px solid var(--border); }
-  .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); font-weight: 600; }
-  .legend { display: flex; gap: 16px; color: var(--ink-2); font-size: 12px; margin: 2px 0 6px; }
+  .legend { display: flex; gap: var(--s-4); color: var(--ink-2); font-size: 12px; margin: 0 0 6px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-  .chart { position: relative; width: 100%; height: 280px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .chart { position: relative; width: 100%; height: 300px; }
+  .chart.short { height: 220px; }
   .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .chart text { font-size: 11px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .chart .ref-label { fill: var(--ink); font-weight: 600; }
-  .chart .bar { cursor: default; }
-  .chart .hit:hover + .bar, .chart .bar.active { filter: brightness(0.9); }
-  .tooltip {
-    position: fixed; z-index: 20; pointer-events: none; min-width: 150px;
-    background: var(--surface); color: var(--ink); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
-  }
-  .tooltip .t-title { font-weight: 600; margin-bottom: 4px; }
-  .tooltip .t-row { display: flex; justify-content: space-between; gap: 14px; color: var(--ink-2); }
-  .tooltip .t-row b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .table-toggle { margin-top: 10px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
-  th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+  .chart text { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .chart .lbl { fill: var(--ink); font-weight: 600; }
+  .chart .lbl-2 { fill: var(--ink-2); }
+  .chart .bar { transition: opacity .15s var(--ease); }
+  .chart svg:hover .bar { opacity: .55; }
+  .chart svg:hover .bar.active { opacity: 1; }
+  .panel-foot { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-3); }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s-4); }
+  .insight { color: var(--ink-2); font-size: 13px; margin-top: var(--s-3); }
+  .insight strong { color: var(--ink); font-weight: 600; }
+
+  /* billing cycle */
+  .cycle-figure { display: flex; align-items: baseline; gap: 6px; margin: var(--s-5) 0 2px; }
+  .cycle-figure .big { font-size: 44px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+  .cycle-figure small { color: var(--ink-2); font-size: 15px; }
+  .cycle-sub { color: var(--ink-2); font-size: 13px; }
+  .meter { position: relative; height: 8px; border-radius: 99px; background: var(--series-soft); margin: var(--s-5) 0 var(--s-2); overflow: hidden; }
+  .meter > span { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--series); transition: width .5s var(--ease); }
+  .meter-scale { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3) var(--s-5); margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--grid); }
+  .facts .k { color: var(--ink-2); font-size: 12.5px; }
+  .facts .v { font-size: 16px; font-weight: 600; margin-top: 1px; }
+  .facts .v small { font-weight: 500; color: var(--ink-2); font-size: 12px; margin-left: 2px; }
+  .note { color: var(--ink-3); font-size: 12px; margin-top: var(--s-4); }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
   th:first-child, td:first-child { text-align: left; }
   th { color: var(--ink-2); font-weight: 500; position: sticky; top: 0; background: var(--surface); }
-  .table-wrap { max-height: 320px; overflow: auto; }
+  tbody tr:hover { background: var(--surface-2); }
+  .table-wrap { max-height: 320px; overflow: auto; margin-top: var(--s-3); border-top: 1px solid var(--grid); }
 
-  .export { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .export .path { color: var(--ink-2); font-size: 13px; flex: 1; min-width: 200px; overflow-wrap: anywhere; }
-  .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 30;
-    background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: 8px; font-size: 13px;
+  /* export row */
+  .export-row { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; padding: var(--s-4) 2px 0; border-top: 1px solid var(--border); color: var(--ink-2); font-size: 13px; }
+  .export-row strong { color: var(--ink); font-weight: 600; }
+  .export-row .path { flex: 1; min-width: 200px; overflow-wrap: anywhere; }
+  footer { color: var(--ink-3); font-size: 12px; padding: 0 2px; }
+
+  /* tooltip & toast */
+  .tooltip {
+    position: fixed; z-index: 20; pointer-events: none; min-width: 170px;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font-size: 12px; box-shadow: var(--shadow-pop);
   }
-  footer { text-align: center; color: var(--ink-2); font-size: 12px; padding-bottom: 20px; }
+  .tooltip .t-title { font-weight: 600; margin-bottom: 6px; font-size: 12.5px; }
+  .tooltip .t-row { display: flex; justify-content: space-between; gap: 16px; color: var(--ink-2); line-height: 1.7; }
+  .tooltip .t-row b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; z-index: 30; translate: -50% 0;
+    background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: 10px; font-size: 13px;
+    box-shadow: var(--shadow-pop); animation: rise .25s var(--ease) both; max-width: min(640px, 90vw);
+  }
 
-  @media (max-width: 980px) {
-    .summary { grid-template-columns: repeat(2, 1fr); }
-    .summary .hero { grid-column: 1 / -1; }
+  /* skeleton */
+  .skel { display: grid; gap: var(--s-4); max-width: 1320px; margin: 0 auto; padding: var(--s-5); }
+  .skel .blk { border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); position: relative; overflow: hidden; }
+  .skel .blk::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 30%, var(--surface-2) 50%, transparent 70%);
+    animation: shimmer 1.4s linear infinite;
+  }
+  .skel-status { text-align: center; color: var(--ink-2); font-size: 13px; }
+
+  @keyframes spin { to { rotate: 360deg; } }
+  @keyframes rise { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes shimmer { from { translate: -100% 0; } to { translate: 100% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  @media (max-width: 1040px) {
+    .split { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-4); }
+    .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+    .updated { display: none; }
   }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13.2 2.5 5 13.6h6.1l-1.3 7.9 8.2-11.1h-6.1l1.3-7.9z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></symbol>
-  <symbol id="i-folder" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6h6l2 2h10v11H3z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></symbol>
   <symbol id="i-up" viewBox="0 0 12 12"><path fill="currentColor" d="M6 2 11 9H1z"/></symbol>
   <symbol id="i-down" viewBox="0 0 12 12"><path fill="currentColor" d="M6 10 1 3h10z"/></symbol>
 </svg>
 
 <!-- ============ sign in ============ -->
 <section id="view-login" class="auth hidden">
-  <form class="card" id="login-form" autocomplete="on">
-    <div class="brand"><div class="brand-mark"><svg><use href="#i-bolt"/></svg></div><h1>T&amp;TEC Usage</h1></div>
-    <p class="sub">Sign in with your T&amp;TEC customer portal email and password.</p>
+  <form class="auth-card" id="login-form" autocomplete="on">
+    <div class="auth-brand"><div class="mark"><svg><use href="#i-bolt"/></svg></div>T&amp;TEC Usage</div>
+    <h1>Sign in to see your usage</h1>
+    <p class="sub">Use the email and password for your T&amp;TEC customer portal account.</p>
     <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
     <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
     <label class="check"><input id="remember" type="checkbox" checked> Keep me signed in on this PC</label>
@@ -208,52 +298,55 @@
 
 <!-- ============ verification code ============ -->
 <section id="view-code" class="auth hidden">
-  <form class="card" id="code-form">
-    <div class="brand"><div class="brand-mark"><svg><use href="#i-bolt"/></svg></div><h1>Check your email</h1></div>
-    <p class="sub">T&amp;TEC sent a verification code to <strong id="code-email"></strong>.</p>
-    <div class="field"><label for="code">Verification code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" required></div>
+  <form class="auth-card" id="code-form">
+    <div class="auth-brand"><div class="mark"><svg><use href="#i-bolt"/></svg></div>T&amp;TEC Usage</div>
+    <h1>Check your email</h1>
+    <p class="sub">T&amp;TEC sent a verification code to <strong id="code-email"></strong>. Enter it to finish signing in.</p>
+    <div class="field"><label for="code">Verification code</label><input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" required></div>
     <div class="error" id="code-error" role="alert"></div>
-    <button class="btn primary" id="code-btn" type="submit">Verify</button>
-    <div class="fineprint"><button type="button" class="linkish" id="code-back">Back to sign in</button></div>
+    <button class="btn primary" id="code-btn" type="submit">Verify and continue</button>
+    <div class="auth-row"><button type="button" class="linkish" id="code-back">Back to sign in</button></div>
   </form>
 </section>
 
-<!-- ============ loading ============ -->
-<section id="view-loading" class="loading hidden">
-  <div><div class="spinner"></div><div id="loading-text">Fetching your usage from T&amp;TEC…</div></div>
+<!-- ============ loading (skeleton) ============ -->
+<section id="view-loading" class="hidden" aria-busy="true">
+  <div class="skel">
+    <div class="blk" style="height:56px"></div>
+    <div class="blk" style="height:470px"></div>
+    <div class="split" style="display:grid"><div class="blk" style="height:300px"></div><div class="blk" style="height:300px"></div></div>
+    <div class="skel-status" id="loading-text">Fetching your usage from T&amp;TEC…</div>
+  </div>
 </section>
 
 <!-- ============ dashboard ============ -->
 <section id="view-dash" class="hidden">
   <header class="topbar">
-    <div class="brand"><div class="brand-mark"><svg><use href="#i-bolt"/></svg></div><h1>T&amp;TEC Usage</h1></div>
+    <div class="mark"><svg><use href="#i-bolt"/></svg></div>
+    <span class="app-name">T&amp;TEC Usage</span>
+    <span class="account-chip" id="account-label"></span>
     <select class="account hidden" id="account" aria-label="Account"></select>
-    <span class="account-label updated" id="account-label"></span>
     <div class="spacer"></div>
     <span class="updated" id="updated"></span>
-    <button class="btn" id="refresh-btn"><svg><use href="#i-refresh"/></svg>Refresh</button>
+    <button class="btn ghost" id="refresh-btn" title="Fetch the latest data from T&TEC"><svg><use href="#i-refresh"/></svg>Refresh</button>
     <button class="btn" id="export-btn"><svg><use href="#i-download"/></svg>Export CSV</button>
-    <button class="btn" id="signout-btn">Sign out</button>
+    <div class="menu-wrap">
+      <button class="btn ghost" id="account-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"><svg><use href="#i-user"/></svg></button>
+      <div class="menu hidden" id="account-menu" role="menu">
+        <button role="menuitem" id="signout-keep">Sign out<small>Keeps your saved email and password</small></button>
+        <hr>
+        <button role="menuitem" id="signout-forget">Sign out and forget login<small>Removes the saved login from this PC</small></button>
+      </div>
+    </div>
   </header>
 
   <main>
-    <div class="banner hidden" id="banner"></div>
+    <div class="banner hidden" id="banner" role="status"></div>
 
-    <section class="summary" aria-label="Summary">
-      <div class="panel hero">
-        <div class="label">This billing cycle so far</div>
-        <div class="value" id="hero-value">–</div>
-        <div class="meta" id="hero-meta"></div>
-      </div>
-      <div class="panel tile"><div class="label">Latest daily read</div><div class="value" id="t-latest">–</div><div class="meta" id="t-latest-meta"></div></div>
-      <div class="panel tile"><div class="label">Last 7 days</div><div class="value" id="t-week">–</div><div class="meta" id="t-week-meta"></div></div>
-      <div class="panel tile"><div class="label">Daily average</div><div class="value" id="t-avg">–</div><div class="meta" id="t-avg-meta"></div></div>
-      <div class="panel tile"><div class="label">Last bill</div><div class="value" id="t-bill">–</div><div class="meta" id="t-bill-meta"></div></div>
-    </section>
-
-    <section class="panel">
-      <div class="chart-head">
-        <div><h2>Daily usage</h2><div class="desc">kWh per day. T&amp;TEC usually posts each day's read a day or more late.</div></div>
+    <!-- Daily usage: the primary panel -->
+    <section class="panel" aria-labelledby="daily-h">
+      <div class="panel-head">
+        <div><h2 id="daily-h">Daily usage</h2><div class="desc">kWh per day. T&amp;TEC usually posts each day's read a day or more late.</div></div>
         <div class="spacer"></div>
         <div class="seg" id="daily-range" role="group" aria-label="Range">
           <button data-days="14" aria-pressed="false">14 days</button>
@@ -261,40 +354,73 @@
           <button data-days="0" aria-pressed="false">All</button>
         </div>
       </div>
+      <div class="stats">
+        <div class="stat"><div class="k">Latest read</div><div class="v" id="s-latest">–</div><div class="m" id="s-latest-m"></div></div>
+        <div class="stat"><div class="k">Last 7 days</div><div class="v" id="s-week">–</div><div class="m" id="s-week-m"></div></div>
+        <div class="stat"><div class="k">Daily average</div><div class="v" id="s-avg">–</div><div class="m" id="s-avg-m"></div></div>
+        <div class="stat"><div class="k" id="s-peak-k">Highest day</div><div class="v" id="s-peak">–</div><div class="m" id="s-peak-m"></div></div>
+      </div>
       <div class="legend hidden" id="daily-legend">
         <span><i style="background:var(--series)"></i>Actual read</span>
-        <span><i style="background:var(--series-est)"></i>Estimated</span>
+        <span><i style="background:var(--series-est)"></i>Estimated read</span>
       </div>
-      <div class="chart" id="daily-chart" role="img" aria-label="Daily usage chart"></div>
-      <button class="linkish table-toggle" data-table="daily-table">Show table</button>
+      <div class="chart" id="daily-chart" role="img"></div>
+      <div class="panel-foot"><button class="linkish table-toggle" data-table="daily-table">Show table</button></div>
       <div class="table-wrap hidden" id="daily-table"></div>
     </section>
 
-    <section class="panel">
-      <div class="chart-head">
-        <div><h2>Bill history</h2><div class="desc" id="bills-desc">Total of each bill (energy plus other charges), in TTD.</div></div>
+    <div class="split">
+      <!-- Weekday pattern -->
+      <section class="panel" aria-labelledby="week-h">
+        <div class="panel-head"><div><h2 id="week-h">By day of the week</h2><div class="desc" id="week-desc">Average kWh on each weekday.</div></div></div>
+        <div class="chart short" id="week-chart" role="img" style="margin-top:var(--s-4)"></div>
+        <div class="insight" id="week-insight"></div>
+      </section>
+
+      <!-- Billing cycle -->
+      <section class="panel" aria-labelledby="cycle-h">
+        <div class="panel-head"><div><h2 id="cycle-h">This billing cycle</h2><div class="desc" id="cycle-desc"></div></div></div>
+        <div class="cycle-figure"><span class="big" id="c-kwh">–</span><small>kWh so far</small></div>
+        <div class="cycle-sub" id="c-sub"></div>
+        <div class="meter" aria-hidden="true"><span id="c-meter" style="width:0"></span></div>
+        <div class="meter-scale"><span id="c-scale-a"></span><span id="c-scale-b"></span></div>
+        <div class="facts">
+          <div><div class="k">On pace for</div><div class="v" id="c-pace">–</div></div>
+          <div><div class="k">Last bill</div><div class="v" id="c-last">–</div></div>
+          <div><div class="k">Energy price</div><div class="v" id="c-price">–</div></div>
+          <div><div class="k">Last bill total</div><div class="v" id="c-total">–</div></div>
+        </div>
+        <div class="note">"So far" and "on pace" are estimates from your daily reads and your last bill's energy price. Other charges aren't included.</div>
+      </section>
+    </div>
+
+    <!-- Bill history -->
+    <section class="panel" aria-labelledby="bills-h">
+      <div class="panel-head">
+        <div><h2 id="bills-h">Bill history</h2><div class="desc" id="bills-desc"></div></div>
         <div class="spacer"></div>
         <div class="seg" id="bill-mode" role="group" aria-label="Measure">
-          <button data-mode="cost" aria-pressed="true">Cost (TTD)</button>
-          <button data-mode="kwh" aria-pressed="false">Usage (kWh)</button>
+          <button data-mode="cost" aria-pressed="true">Cost</button>
+          <button data-mode="kwh" aria-pressed="false">Usage</button>
         </div>
       </div>
-      <div class="chart" id="bill-chart" role="img" aria-label="Bill history chart"></div>
-      <button class="linkish table-toggle" data-table="bill-table">Show table</button>
+      <div class="legend" style="margin-top:var(--s-4)">
+        <span><i style="background:var(--series)"></i>Billed</span>
+        <span><i style="background:var(--series-soft);outline:1.5px dashed var(--series);outline-offset:-1.5px"></i>This cycle so far</span>
+      </div>
+      <div class="chart short" id="bill-chart" role="img"></div>
+      <div class="panel-foot"><button class="linkish table-toggle" data-table="bill-table">Show table</button></div>
       <div class="table-wrap hidden" id="bill-table"></div>
     </section>
 
-    <section class="panel export">
-      <div>
-        <strong>CSV export</strong>
-        <div class="path" id="export-path">No folder chosen yet.</div>
-      </div>
-      <label class="check"><input type="checkbox" id="auto-export"> Export automatically on every refresh</label>
+    <div class="export-row">
+      <strong>CSV export</strong>
+      <span class="path" id="export-path"></span>
+      <label class="check"><input type="checkbox" id="auto-export"> Export on every refresh</label>
       <button class="btn" id="choose-folder-btn"><svg><use href="#i-folder"/></svg>Choose folder</button>
-      <button class="btn" id="open-folder-btn">Open folder</button>
-    </section>
-
-    <footer>Unofficial app, not affiliated with T&amp;TEC. Estimated cost uses the energy price from your latest bill.</footer>
+      <button class="btn ghost" id="open-folder-btn">Open folder</button>
+    </div>
+    <footer>Unofficial app, not affiliated with T&amp;TEC.</footer>
   </main>
 </section>
 
@@ -313,18 +439,26 @@ const nf = (d) => new Intl.NumberFormat("en-TT", { minimumFractionDigits: d, max
 const fmtKwh = (v, d = 1) => (v == null ? "–" : nf(d).format(v));
 const fmtTtd = (v) => (v == null ? "–" : "$" + nf(2).format(v));
 const parseDay = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const addDays = (s, n) => { const d = parseDay(s); d.setDate(d.getDate() + n); return isoDay(d); };
 const fmtDay = (s, opts = { day: "numeric", month: "short" }) => parseDay(s).toLocaleDateString("en-GB", opts);
 const fmtDayLong = (s) => fmtDay(s, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const fmtDayW = (s) => fmtDay(s, { weekday: "short", day: "numeric", month: "short" });
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const daysBetween = (a, b) => Math.round((parseDay(b) - parseDay(a)) / 86400000);
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS_LONG = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
+const weekdayIdx = (s) => (parseDay(s).getDay() + 6) % 7; // Mon = 0
 
 function show(view) { views.forEach((v) => $("view-" + v).classList.toggle("hidden", v !== view)); }
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 3500);
+  t.style.animation = "none"; void t.offsetWidth; t.style.animation = "";
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 3800);
 }
 function setBusy(btn, busy, label) {
   btn.disabled = busy;
+  btn.classList.toggle("busy", busy);
   if (label) { btn.dataset.label ??= btn.textContent; btn.textContent = busy ? label : btn.dataset.label; }
 }
 
@@ -340,18 +474,19 @@ async function init() {
 async function refresh() {
   show(state.data ? "dash" : "loading");
   const btn = $("refresh-btn"); setBusy(btn, true);
+  $("updated").textContent = state.data ? "Updating…" : "";
   const res = await api.load();
   setBusy(btn, false);
   if (res.need_login) { show("login"); ($("email").value ? $("password") : $("email")).focus(); return; }
-  if (res.need_code) { $("code-email").textContent = res.email || "your email"; show("code"); $("code").focus(); return; }
+  if (res.need_code) { $("code-email").textContent = res.email || "your email"; $("code").value = ""; show("code"); $("code").focus(); return; }
   if (res.error) {
-    if (state.data) { toast(res.error); show("dash"); return; }
+    if (state.data) { toast(res.error); $("updated").textContent = "Updated " + state.data.fetched_at; show("dash"); return; }
     show("login"); $("login-error").textContent = res.error; return;
   }
   state.data = res;
   state.account = Math.min(state.account, res.accounts.length - 1);
-  renderAll();
   show("dash");
+  renderAll();
   if (res.auto_exported_to) toast("Exported to " + res.auto_exported_to);
 }
 
@@ -363,7 +498,7 @@ $("login-form").addEventListener("submit", async (e) => {
   setBusy(btn, false, "Signing in…");
   if (res.error) { $("login-error").textContent = res.error; return; }
   $("password").value = "";
-  if (res.need_code) { $("code-email").textContent = res.email; $("code").value = ""; show("code"); $("code").focus(); return; }
+  if (res.need_code) { $("code-email").textContent = res.email; $("code").value = ""; $("code-error").textContent = ""; show("code"); $("code").focus(); return; }
   await refresh();
 });
 
@@ -373,24 +508,37 @@ $("code-form").addEventListener("submit", async (e) => {
   const btn = $("code-btn"); setBusy(btn, true, "Verifying…");
   const res = await api.submit_code($("code").value);
   setBusy(btn, false, "Verifying…");
-  if (res.error) { $("code-error").textContent = res.error; return; }
+  if (res.error) { $("code-error").textContent = res.error; $("code").select(); return; }
   await refresh();
 });
-$("code-back").addEventListener("click", () => show("login"));
+$("code-back").addEventListener("click", () => { show("login"); $("password").focus(); });
 
 $("refresh-btn").addEventListener("click", refresh);
-$("signout-btn").addEventListener("click", async () => {
-  const forget = confirm("Sign out?\n\nOK also forgets your saved email and password on this PC.\nCancel keeps you signed in.");
-  if (!forget) return;
-  await api.logout(true);
-  state.data = null; $("password").value = ""; $("email").value = "";
-  show("login");
-});
 $("account").addEventListener("change", (e) => { state.account = +e.target.value; renderAll(); });
+
+/* ---------------- account menu ---------------- */
+const menu = $("account-menu"), menuBtn = $("account-menu-btn");
+function setMenu(open) {
+  menu.classList.toggle("hidden", !open);
+  menuBtn.setAttribute("aria-expanded", String(open));
+  if (open) menu.querySelector("button").focus();
+}
+menuBtn.addEventListener("click", (e) => { e.stopPropagation(); setMenu(menu.classList.contains("hidden")); });
+document.addEventListener("click", (e) => { if (!menu.contains(e.target)) setMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.classList.contains("hidden")) { setMenu(false); menuBtn.focus(); } });
+async function signOut(forget) {
+  setMenu(false);
+  await api.logout(forget);
+  state.data = null; $("password").value = "";
+  if (forget) $("email").value = "";
+  show("login"); ($("email").value ? $("password") : $("email")).focus();
+}
+$("signout-keep").addEventListener("click", () => signOut(false));
+$("signout-forget").addEventListener("click", () => signOut(true));
 
 /* ---------------- export ---------------- */
 function setExportPath(p) {
-  $("export-path").textContent = p ? p : "No folder chosen yet. Export will ask for one.";
+  $("export-path").textContent = p ? "Saving to " + p : "No folder chosen yet. Export will ask for one.";
   $("open-folder-btn").disabled = !p;
 }
 $("export-btn").addEventListener("click", async () => {
@@ -433,14 +581,29 @@ document.querySelectorAll(".table-toggle").forEach((b) =>
   })
 );
 
-/* ---------------- rendering ---------------- */
+/* ---------------- derived data ---------------- */
 function current() { return state.data.accounts[state.account]; }
+const sumKwh = (rows) => rows.reduce((s, r) => s + r.kwh, 0);
 
+function cycleInfo(a) {
+  const bills = a.bills, last = bills[bills.length - 1];
+  if (!last) return null;
+  const recent = bills.slice(-3).map((b) => b.days).filter((d) => d > 0);
+  const length = recent.length ? Math.round(recent.reduce((s, d) => s + d, 0) / recent.length) : 30;
+  const rows = a.daily.filter((r) => r.date > last.date);
+  const kwh = sumKwh(rows);
+  const elapsed = rows.length ? daysBetween(last.date, rows[rows.length - 1].date) : 0;
+  const pace = elapsed > 0 ? (kwh / elapsed) * length : null;
+  return { last, length, rows, kwh, elapsed, pace, price: last.price, next: addDays(last.date, length) };
+}
+
+/* ---------------- rendering ---------------- */
 function renderAll() {
   const accts = state.data.accounts;
   const sel = $("account");
   sel.classList.toggle("hidden", accts.length < 2);
   $("account-label").textContent = accts.length < 2 ? "Account " + accts[0].label : "";
+  $("account-label").classList.toggle("hidden", accts.length > 1);
   if (sel.options.length !== accts.length) sel.innerHTML = accts.map((a, i) => `<option value="${i}">Account ${esc(a.label)}</option>`).join("");
   sel.value = String(state.account);
   $("updated").textContent = "Updated " + state.data.fetched_at;
@@ -448,56 +611,24 @@ function renderAll() {
   const a = current();
   const banner = $("banner");
   banner.classList.toggle("hidden", !a.daily_error);
-  banner.textContent = a.daily_error ? "Daily reads aren't available right now: " + a.daily_error : "";
+  banner.textContent = a.daily_error ? "Daily reads aren't available from T&TEC right now: " + a.daily_error : "";
 
-  renderSummary(a);
+  const cyc = cycleInfo(a);
   renderDaily(a);
-  renderBills(a);
+  renderWeekdays(a);
+  renderCycle(a, cyc);
+  renderBills(a, cyc);
 }
 
-function sumKwh(rows) { return rows.reduce((s, r) => s + r.kwh, 0); }
-
-function deltaHtml(cur, prev, unit) {
+function deltaHtml(cur, prev) {
   if (!prev) return "";
   const pct = ((cur - prev) / prev) * 100;
-  if (Math.abs(pct) < 0.5) return `<span>Same as the 7 days before</span>`;
+  if (Math.abs(pct) < 0.5) return "Same as the week before";
   const up = pct > 0;
-  return `<span class="delta ${up ? "up" : "down"}"><svg><use href="#i-${up ? "up" : "down"}"/></svg>${Math.abs(pct).toFixed(0)}% ${up ? "more" : "less"}</span> than the 7 days before`;
+  return `<span class="delta ${up ? "up" : "down"}"><svg><use href="#i-${up ? "up" : "down"}"/></svg>${Math.abs(pct).toFixed(0)}% ${up ? "more" : "less"}</span> than the week before`;
 }
 
-function renderSummary(a) {
-  const daily = a.daily, bills = a.bills;
-  const lastBill = bills[bills.length - 1];
-  const price = lastBill && lastBill.price;
-
-  // Hero: usage since the last bill date
-  if (lastBill && daily.length) {
-    const cycle = daily.filter((r) => r.date > lastBill.date);
-    const kwh = sumKwh(cycle);
-    $("hero-value").innerHTML = `${fmtKwh(kwh, 0)}<small>kWh</small>`;
-    const through = cycle.length ? fmtDay(cycle[cycle.length - 1].date) : fmtDay(lastBill.date);
-    const est = price ? ` · about <strong>${fmtTtd(kwh * price)}</strong> in energy charges` : "";
-    $("hero-meta").innerHTML = `${cycle.length} days since your ${fmtDay(lastBill.date)} bill, through ${through}${est}`;
-  } else {
-    $("hero-value").textContent = "–"; $("hero-meta").textContent = "No billing data yet.";
-  }
-
-  const last = daily[daily.length - 1];
-  $("t-latest").innerHTML = last ? `${fmtKwh(last.kwh)}<small>kWh</small>` : "–";
-  $("t-latest-meta").innerHTML = last ? `${fmtDay(last.date, { weekday: "short", day: "numeric", month: "short" })}${last.estimated ? '<span class="tag">Estimated</span>' : ""}` : "";
-
-  const wk = daily.slice(-7), prev = daily.slice(-14, -7);
-  $("t-week").innerHTML = wk.length ? `${fmtKwh(sumKwh(wk), 0)}<small>kWh</small>` : "–";
-  $("t-week-meta").innerHTML = wk.length === 7 && prev.length === 7 ? deltaHtml(sumKwh(wk), sumKwh(prev)) : "";
-
-  $("t-avg").innerHTML = a.rolling_avg != null ? `${fmtKwh(a.rolling_avg)}<small>kWh/day</small>` : "–";
-  $("t-avg-meta").textContent = a.rolling_avg != null ? "Rolling average from T&TEC" : "";
-
-  $("t-bill").textContent = lastBill ? fmtTtd(lastBill.total) : "–";
-  $("t-bill-meta").textContent = lastBill ? `${fmtDay(lastBill.date, { day: "numeric", month: "short", year: "numeric" })} · ${fmtKwh(lastBill.kwh, 0)} kWh · ${lastBill.days ?? "?"} days` : "";
-}
-
-/* ---- tiny SVG column chart ---- */
+/* ---- SVG column chart ---- */
 const SVGNS = "http://www.w3.org/2000/svg";
 function el(tag, attrs, parent) {
   const n = document.createElementNS(SVGNS, tag);
@@ -505,13 +636,13 @@ function el(tag, attrs, parent) {
   if (parent) parent.appendChild(n);
   return n;
 }
-function niceScale(v, count = 4) { // -> {top, step} with clean tick values
+function niceScale(v, count = 4) {
   if (!(v > 0)) return { top: 1, step: 0.25 };
   const raw = v / count, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p;
   const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
   return { top: Math.ceil(v / step) * step, step };
 }
-function colPath(x, y, w, h) { // 4px rounded top, square base
+function colPath(x, y, w, h) { // 4px rounded data end, square base
   const r = Math.min(4, w / 2, h);
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
 }
@@ -528,80 +659,158 @@ function showTip(evt, html) {
 function hideTip() { tip.classList.add("hidden"); }
 
 /**
- * items: [{key, value, label, color, tip}]  ref: {value, label} | null
- * fmtTick(v) for y axis, xLabelEvery decides thinning.
+ * items: [{value, label, fill, dashed?, tip, mark?}]
+ * opts: ref {value,label,sub}, fmtTick, maxBar, labelIdx (one index gets a value label), labelFmt
  */
-function columnChart(container, items, { ref = null, fmtTick, labelLast }) {
+function columnChart(container, items, opts) {
+  const { ref = null, fmtTick, maxBar = 24, labelIdx = -1, labelFmt = null, everyLabel = false } = opts;
   container.innerHTML = "";
   const W = container.clientWidth || 800, H = container.clientHeight || 280;
-  const m = { top: 18, right: ref ? 96 : 16, bottom: 26, left: 48 };
+  const m = { top: 24, right: ref ? 92 : 12, bottom: 26, left: 44 };
   const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none" }, container);
-  if (!items.length) { el("text", { x: W / 2, y: H / 2, "text-anchor": "middle" }, svg).textContent = "No data"; return; }
-
-  const { top: maxV, step } = niceScale(Math.max(...items.map((d) => d.value), ref ? ref.value : 0) * 1.05);
+  if (!items.length) {
+    el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", class: "lbl-2" }, svg).textContent = "No reads in this range yet";
+    return;
+  }
+  const { top: maxV, step } = niceScale(Math.max(...items.map((d) => d.value), ref ? ref.value : 0) * 1.06);
   const ticks = Math.round(maxV / step), y = (v) => m.top + ih - (v / maxV) * ih;
   const css = getComputedStyle(document.documentElement);
-  const grid = css.getPropertyValue("--grid"), axis = css.getPropertyValue("--axis"), ink2 = css.getPropertyValue("--ink-2"), surface = css.getPropertyValue("--surface");
+  const grid = css.getPropertyValue("--grid"), axis = css.getPropertyValue("--axis"), ink2 = css.getPropertyValue("--ink-2");
 
   for (let i = 0; i <= ticks; i++) {
-    const v = step * i, yy = y(v);
-    el("line", { x1: m.left, x2: m.left + iw, y1: yy, y2: yy, stroke: i === 0 ? axis : grid, "stroke-width": 1, "shape-rendering": "crispEdges" }, svg);
-    el("text", { x: m.left - 8, y: yy + 4, "text-anchor": "end" }, svg).textContent = fmtTick(v);
+    const v = step * i, yy = Math.round(y(v)) + 0.5;
+    el("line", { x1: m.left, x2: m.left + iw, y1: yy, y2: yy, stroke: i === 0 ? axis : grid, "stroke-width": 1 }, svg);
+    el("text", { x: m.left - 10, y: yy + 4, "text-anchor": "end" }, svg).textContent = fmtTick(v);
   }
 
-  const band = iw / items.length, bw = Math.max(2, Math.min(24, band - 2));
-  const every = Math.max(1, Math.ceil(items.length / Math.max(1, Math.floor(iw / 56))));
+  const band = iw / items.length, bw = Math.max(3, Math.min(maxBar, band - 3));
+  const every = everyLabel ? 1 : Math.max(1, Math.ceil(items.length / Math.max(1, Math.floor(iw / 58))));
+  const bars = svg.appendChild(document.createElementNS(SVGNS, "g"));
   items.forEach((d, i) => {
     const cx = m.left + band * i + band / 2, x = cx - bw / 2, yy = y(d.value), h = m.top + ih - yy;
-    const hit = el("rect", { x: m.left + band * i, y: m.top, width: band, height: ih, fill: "transparent", class: "hit" }, svg);
-    const bar = el("path", { d: colPath(x, yy, bw, Math.max(h, 0.5)), style: `fill:${d.color}`, class: "bar" }, svg);
+    const bar = el("path", {
+      d: colPath(x, yy, bw, Math.max(h, 0.5)),
+      style: d.dashed ? `fill:var(--series-soft);stroke:var(--series);stroke-width:1.5;stroke-dasharray:4 3` : `fill:${d.fill}`,
+      class: "bar",
+    }, bars);
+    const hit = el("rect", { x: m.left + band * i, y: m.top - 8, width: band, height: ih + 8, fill: "transparent" }, svg);
     hit.addEventListener("mousemove", (e) => { bar.classList.add("active"); showTip(e, d.tip); });
     hit.addEventListener("mouseleave", () => { bar.classList.remove("active"); hideTip(); });
-    if ((items.length - 1 - i) % every === 0) el("text", { x: cx, y: H - 8, "text-anchor": "middle" }, svg).textContent = d.label;
-    if (labelLast && i === items.length - 1) {
-      const t = el("text", { x: cx, y: yy - 6, "text-anchor": "middle", class: "ref-label" }, svg);
-      t.textContent = labelLast(d);
-    }
+    if ((items.length - 1 - i) % every === 0) el("text", { x: cx, y: H - 7, "text-anchor": "middle" }, svg).textContent = d.label;
+    if (i === labelIdx && labelFmt) el("text", { x: cx, y: yy - 7, "text-anchor": "middle", class: "lbl" }, svg).textContent = labelFmt(d);
   });
 
   if (ref && ref.value != null) {
     const yy = y(ref.value);
-    el("line", { x1: m.left, x2: m.left + iw, y1: yy, y2: yy, stroke: ink2, "stroke-width": 1.5, "stroke-dasharray": "6 4" }, svg);
-    const t = el("text", { x: m.left + iw + 8, y: yy - 2, class: "ref-label" }, svg); t.textContent = ref.label;
-    const t2 = el("text", { x: m.left + iw + 8, y: yy + 12 }, svg); t2.textContent = ref.sub;
+    el("line", { x1: m.left, x2: m.left + iw, y1: yy, y2: yy, stroke: ink2, "stroke-width": 1.5, "stroke-dasharray": "6 4", "pointer-events": "none" }, svg);
+    el("text", { x: m.left + iw + 10, y: yy - 2, class: "lbl" }, svg).textContent = ref.label;
+    el("text", { x: m.left + iw + 10, y: yy + 12 }, svg).textContent = ref.sub;
   }
 }
 
+/* ---- daily panel ---- */
 function renderDaily(a) {
   const rows = state.days ? a.daily.slice(-state.days) : a.daily;
-  const anyEst = rows.some((r) => r.estimated);
-  $("daily-legend").classList.toggle("hidden", !anyEst);
+  const last = a.daily[a.daily.length - 1];
+
+  $("s-latest").innerHTML = last ? `${fmtKwh(last.kwh)}<small>kWh</small>` : "–";
+  $("s-latest-m").innerHTML = last ? `${fmtDayW(last.date)}${last.estimated ? '<span class="tag">Estimated</span>' : ""}` : "No reads yet";
+
+  const wk = a.daily.slice(-7), prev = a.daily.slice(-14, -7);
+  $("s-week").innerHTML = wk.length ? `${fmtKwh(sumKwh(wk), 0)}<small>kWh</small>` : "–";
+  $("s-week-m").innerHTML = wk.length === 7 && prev.length === 7 ? deltaHtml(sumKwh(wk), sumKwh(prev)) : "";
+
+  $("s-avg").innerHTML = a.rolling_avg != null ? `${fmtKwh(a.rolling_avg)}<small>kWh/day</small>` : "–";
+  $("s-avg-m").textContent = a.rolling_avg != null ? "Rolling average from T&TEC" : "";
+
+  let peakIdx = -1;
+  rows.forEach((r, i) => { if (peakIdx < 0 || r.kwh > rows[peakIdx].kwh) peakIdx = i; });
+  const peak = rows[peakIdx];
+  $("s-peak-k").textContent = state.days ? `Highest day, last ${state.days} days` : "Highest day";
+  $("s-peak").innerHTML = peak ? `${fmtKwh(peak.kwh)}<small>kWh</small>` : "–";
+  $("s-peak-m").textContent = peak ? fmtDayW(peak.date) + (a.rolling_avg ? ` · ${fmtKwh(peak.kwh / a.rolling_avg, 1)}× your average` : "") : "";
+
+  $("daily-legend").classList.toggle("hidden", !rows.some((r) => r.estimated));
   const items = rows.map((r) => ({
     value: r.kwh,
     label: fmtDay(r.date),
-    color: r.estimated ? "var(--series-est)" : "var(--series)",
+    fill: r.estimated ? "var(--series-est)" : "var(--series)",
     tip: `<div class="t-title">${fmtDayLong(r.date)}</div>
           <div class="t-row">Usage <b>${fmtKwh(r.kwh, 2)} kWh</b></div>
-          ${a.rolling_avg != null ? `<div class="t-row">vs average <b>${r.kwh >= a.rolling_avg ? "+" : "−"}${fmtKwh(Math.abs(r.kwh - a.rolling_avg), 2)} kWh</b></div>` : ""}
-          ${r.estimated ? `<div class="t-row">Reading <b>Estimated</b></div>` : ""}`,
+          ${a.rolling_avg != null ? `<div class="t-row">vs your average <b>${r.kwh >= a.rolling_avg ? "+" : "−"}${fmtKwh(Math.abs(r.kwh - a.rolling_avg), 2)} kWh</b></div>` : ""}
+          <div class="t-row">Reading <b>${r.estimated ? "Estimated" : "Actual"}</b></div>`,
   }));
+  $("daily-chart").setAttribute("aria-label", `Daily usage, ${rows.length} days. Highest ${peak ? fmtKwh(peak.kwh) + " kWh on " + fmtDayLong(peak.date) : "n/a"}. Use Show table for every value.`);
   columnChart($("daily-chart"), items, {
     ref: a.rolling_avg != null ? { value: a.rolling_avg, label: `Avg ${fmtKwh(a.rolling_avg)}`, sub: "kWh/day" } : null,
     fmtTick: (v) => nf(v % 1 ? 1 : 0).format(v),
+    labelIdx: peakIdx,
+    labelFmt: (d) => fmtKwh(d.value),
   });
   $("daily-table").innerHTML = `<table><thead><tr><th>Date</th><th>kWh</th><th>Reading</th></tr></thead><tbody>${
     [...rows].reverse().map((r) => `<tr><td>${fmtDayLong(r.date)}</td><td>${fmtKwh(r.kwh, 2)}</td><td>${r.estimated ? "Estimated" : "Actual"}</td></tr>`).join("")
   }</tbody></table>`;
 }
 
-function renderBills(a) {
+/* ---- weekday pattern ---- */
+function renderWeekdays(a) {
+  const buckets = WEEKDAYS.map(() => []);
+  a.daily.forEach((r) => buckets[weekdayIdx(r.date)].push(r.kwh));
+  const avgs = buckets.map((b) => (b.length ? b.reduce((s, v) => s + v, 0) / b.length : null));
+  const weeks = Math.min(...buckets.map((b) => b.length));
+  $("week-desc").textContent = a.daily.length ? `Average kWh on each weekday, over the last ${a.daily.length} days.` : "Average kWh on each weekday.";
+  if (!a.daily.length || avgs.some((v) => v == null)) {
+    $("week-chart").innerHTML = ""; $("week-insight").textContent = "Needs at least a week of daily reads.";
+    return;
+  }
+  let hi = 0, lo = 0;
+  avgs.forEach((v, i) => { if (v > avgs[hi]) hi = i; if (v < avgs[lo]) lo = i; });
+  const items = avgs.map((v, i) => ({
+    value: v, label: WEEKDAYS[i], fill: "var(--series)",
+    tip: `<div class="t-title">${WEEKDAYS_LONG[i]}</div>
+          <div class="t-row">Average <b>${fmtKwh(v, 1)} kWh</b></div>
+          <div class="t-row">Days counted <b>${buckets[i].length}</b></div>`,
+  }));
+  $("week-chart").setAttribute("aria-label", `Average usage by weekday. Highest on ${WEEKDAYS_LONG[hi]}, lowest on ${WEEKDAYS_LONG[lo]}.`);
+  columnChart($("week-chart"), items, { fmtTick: (v) => nf(0).format(v), maxBar: 36, labelIdx: hi, labelFmt: (d) => fmtKwh(d.value), everyLabel: true });
+
+  const wkend = (avgs[5] + avgs[6]) / 2, wkday = avgs.slice(0, 5).reduce((s, v) => s + v, 0) / 5;
+  const diff = ((wkend - wkday) / wkday) * 100;
+  const wkTxt = Math.abs(diff) < 3
+    ? "Weekends and weekdays use about the same."
+    : `Weekends use <strong>${Math.abs(diff).toFixed(0)}% ${diff > 0 ? "more" : "less"}</strong> than weekdays.`;
+  $("week-insight").innerHTML = `${wkTxt} Your heaviest day is usually <strong>${WEEKDAYS_LONG[hi].slice(0, -1)}</strong>, the lightest <strong>${WEEKDAYS_LONG[lo].slice(0, -1)}</strong>.${weeks < 4 ? " Based on only " + weeks + " weeks so far." : ""}`;
+}
+
+/* ---- billing cycle ---- */
+function renderCycle(a, c) {
+  if (!c) {
+    ["c-kwh", "c-pace", "c-last", "c-price", "c-total"].forEach((id) => ($(id).textContent = "–"));
+    $("c-sub").textContent = "No bills from T&TEC yet."; $("cycle-desc").textContent = ""; $("c-meter").style.width = "0";
+    return;
+  }
+  $("cycle-desc").textContent = `Since your ${fmtDay(c.last.date, { day: "numeric", month: "long" })} bill`;
+  $("c-kwh").textContent = fmtKwh(c.kwh, 0);
+  const cost = c.price ? ` · about <strong style="color:var(--ink)">${fmtTtd(c.kwh * c.price)}</strong> in energy charges` : "";
+  $("c-sub").innerHTML = `${c.elapsed} of about ${c.length} days${cost}`;
+  $("c-meter").style.width = Math.min(100, (c.elapsed / c.length) * 100).toFixed(1) + "%";
+  $("c-scale-a").textContent = fmtDay(c.last.date);
+  $("c-scale-b").textContent = "Next bill around " + fmtDay(c.next);
+  $("c-pace").innerHTML = c.pace ? `${fmtKwh(c.pace, 0)}<small>kWh</small>` : "–";
+  $("c-last").innerHTML = `${fmtKwh(c.last.kwh, 0)}<small>kWh</small>`;
+  $("c-price").innerHTML = c.price ? `$${nf(4).format(c.price)}<small>/kWh</small>` : "–";
+  $("c-total").textContent = fmtTtd(c.last.total);
+}
+
+/* ---- bill history ---- */
+function renderBills(a, c) {
   const cost = state.billMode === "cost";
-  $("bills-desc").textContent = cost ? "Total of each bill (energy plus other charges), in TTD." : "kWh billed on each bill.";
+  $("bills-desc").textContent = cost ? "Each bill's total (energy plus other charges), in TTD." : "kWh billed on each bill.";
   const items = a.bills.map((b) => ({
     value: cost ? b.total : b.kwh,
     label: fmtDay(b.date, { month: "short", year: "2-digit" }),
-    color: "var(--series)",
+    fill: "var(--series)",
     tip: `<div class="t-title">Bill of ${fmtDay(b.date, { day: "numeric", month: "long", year: "numeric" })}</div>
           <div class="t-row">Total <b>${fmtTtd(b.total)}</b></div>
           <div class="t-row">Energy <b>${fmtTtd(b.energy_cost)}</b></div>
@@ -610,9 +819,24 @@ function renderBills(a) {
           <div class="t-row">Days of service <b>${b.days ?? "–"}</b></div>
           ${b.price ? `<div class="t-row">Energy price <b>$${nf(4).format(b.price)}/kWh</b></div>` : ""}`,
   }));
+  if (c && c.rows.length) {
+    const soFar = cost ? (c.price ? c.kwh * c.price : null) : c.kwh;
+    if (soFar != null) items.push({
+      value: soFar, label: "Now", dashed: true,
+      tip: `<div class="t-title">This cycle so far</div>
+            <div class="t-row">Days <b>${c.elapsed} of ~${c.length}</b></div>
+            <div class="t-row">Usage <b>${fmtKwh(c.kwh, 0)} kWh</b></div>
+            ${c.price ? `<div class="t-row">Energy charges <b>~${fmtTtd(c.kwh * c.price)}</b></div>` : ""}
+            ${c.pace ? `<div class="t-row">On pace for <b>${fmtKwh(c.pace, 0)} kWh</b></div>` : ""}
+            <div class="t-row">Excludes <b>other charges</b></div>`,
+    });
+  }
+  const lastBilled = a.bills.length - 1;
   columnChart($("bill-chart"), items, {
     fmtTick: (v) => (cost ? "$" : "") + nf(0).format(v),
-    labelLast: (d) => (cost ? fmtTtd(d.value) : fmtKwh(d.value, 0) + " kWh"),
+    labelIdx: lastBilled,
+    labelFmt: (d) => (cost ? fmtTtd(d.value) : fmtKwh(d.value, 0)),
+    maxBar: 28,
   });
   $("bill-table").innerHTML = `<table><thead><tr><th>Bill date</th><th>Days</th><th>kWh</th><th>Energy</th><th>Other</th><th>Total</th><th>TTD/kWh</th></tr></thead><tbody>${
     [...a.bills].reverse().map((b) => `<tr><td>${fmtDay(b.date, { day: "numeric", month: "short", year: "numeric" })}</td><td>${b.days ?? "–"}</td><td>${fmtKwh(b.kwh, 0)}</td><td>${fmtTtd(b.energy_cost)}</td><td>${fmtTtd(b.other_cost)}</td><td>${fmtTtd(b.total)}</td><td>${b.price ? nf(4).format(b.price) : "–"}</td></tr>`).join("")
