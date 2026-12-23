@@ -1,8 +1,10 @@
 # ttec-usage
 
-Export your **T&TEC** (Trinidad and Tobago Electricity Commission) energy usage to CSV.
+See and export your **T&TEC** (Trinidad and Tobago Electricity Commission) energy usage, with a Windows desktop app and a command-line CSV exporter.
 
-The script logs in to the [T&TEC customer portal](https://portal.ttec.co.tt/) with your own account and downloads the data shown on the portal's **Energy Usage** page:
+![T&TEC Usage dashboard in dark mode](docs/screenshots/dashboard-dark.png)
+
+Both log in to the [T&TEC customer portal](https://portal.ttec.co.tt/) with your own account and download the data shown on the portal's **Energy Usage** page:
 
 - **Daily usage**: kWh per day, flagged when the reading is estimated
 - **Billing cycles**: kWh, energy cost, other costs, total cost and days of service for each bill
@@ -14,16 +16,22 @@ Each run merges new rows into the existing CSVs, so you build up a history beyon
 
 ## Desktop app
 
-`ttec_app.py` is a Windows app with a sign-in screen and a usage dashboard. It shows:
+`ttec_app.py` is a Windows app with a sign-in screen and a usage dashboard built around your day-to-day usage:
 
-- **This billing cycle so far:** kWh since your last bill, with the estimated energy charge
-- **Tiles** for the latest daily read, the last 7 days compared with the 7 before, T&TEC's rolling daily average, and your last bill
-- **Daily usage chart** (14 days, 30 days or all), with your average marked and estimated reads shown in a lighter color
-- **Bill history chart**, switchable between cost (TTD) and usage (kWh). Hover over a bar to see the bill's breakdown.
+- **Daily usage chart** (14 days, 30 days or all), with your average marked, your highest day labeled, and estimated reads in a lighter color. Above it: your latest read, the last 7 days compared with the week before, your daily average and your highest day.
+- **By day of the week:** your average kWh on each weekday, with a note on how weekends compare with weekdays
+- **This billing cycle:** kWh so far, the estimated energy charge, how far through the cycle you are, the kWh you're on pace for, and roughly when the next bill is due
+- **Bill history**, switchable between cost (TTD) and usage (kWh), with the current cycle so far shown as a dashed bar. Hover over any bar for its breakdown.
 - **Table view** under each chart
 - **CSV export** to a folder you choose, on demand or automatically on every refresh
 
 It follows your Windows light or dark mode.
+
+| Light mode | Sign in |
+|---|---|
+| ![Dashboard in light mode](docs/screenshots/dashboard-light.png) | ![Sign-in screen](docs/screenshots/sign-in.png) |
+
+*Screenshots show the built-in sample data (`--demo`), not a real account.*
 
 ### Run it
 
