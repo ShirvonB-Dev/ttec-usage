@@ -17,3 +17,6 @@ __pycache__/
 build/
 dist/
 *.spec
+
+# App log (contains account numbers and paths)
+*.log

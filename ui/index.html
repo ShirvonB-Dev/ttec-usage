@@ -624,7 +624,15 @@ addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout((
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => state.data && renderAll());
 
 /* ---------------- boot ---------------- */
-function boot(apiImpl) { if (api) return; api = apiImpl; init(); }
+function fatal(err) {
+  const msg = (err && (err.message || err.reason || err)) || "Unknown error";
+  console.error(err);
+  if (state.data) { toast("Error: " + msg); return; }
+  show("login"); $("login-error").textContent = "Something went wrong: " + msg;
+}
+window.addEventListener("error", (e) => fatal(e.error || e.message));
+window.addEventListener("unhandledrejection", (e) => fatal(e.reason));
+function boot(apiImpl) { if (api) return; api = apiImpl; init().catch(fatal); }
 // Sample data (browser preview with ?mock, or the app's --demo flag): never calls the real backend
 function bootDemo() {
   if (api) return;

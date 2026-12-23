@@ -88,7 +88,7 @@ class Api:
     """Methods callable from the page as window.pywebview.api.<name>()."""
 
     def __init__(self) -> None:
-        self.window: webview.Window | None = None
+        self._window: webview.Window | None = None
         self.demo = False
         self._pending: tuple[str, str, bool] | None = None
         self._raw: dict[str, tuple[str, dict]] = {}  # label -> (usage id, raw data)
@@ -206,9 +206,9 @@ class Api:
 
     # ---- export ------------------------------------------------------------
     def choose_folder(self) -> dict:
-        if not self.window:
+        if not self._window:
             return {"error": "Window not ready."}
-        picked = self.window.create_file_dialog(webview.FOLDER_DIALOG)
+        picked = self._window.create_file_dialog(webview.FOLDER_DIALOG)
         if not picked:
             return {"cancelled": True}
         folder = picked[0] if isinstance(picked, (list, tuple)) else picked
@@ -258,7 +258,11 @@ class Api:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    handlers: list[logging.Handler] = [logging.FileHandler(core.STATE_DIR / "ttec_app.log", encoding="utf-8")]
+    if sys.stderr:
+        handlers.append(logging.StreamHandler())
+    logging.basicConfig(level=logging.DEBUG if "--debug" in sys.argv else logging.INFO,
+                        format="%(asctime)s %(levelname)s %(name)s %(message)s", handlers=handlers)
     api = Api()
     api.demo = "--demo" in sys.argv  # sample data only, never contacts T&TEC
     window = webview.create_window(
@@ -270,7 +274,7 @@ def main() -> None:
         min_size=(960, 640),
         background_color="#F4F5F7",
     )
-    api.window = window
+    api._window = window
     webview.start(debug="--debug" in sys.argv)
 
 

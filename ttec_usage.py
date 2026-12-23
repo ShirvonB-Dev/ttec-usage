@@ -301,15 +301,36 @@ def safe(name: str) -> str:
     return "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in name)
 
 
+def iso_date(value) -> str:
+    """Normalise a date key to YYYY-MM-DD, also accepting what Excel writes back (10/19/2026, 19/10/2026)."""
+    s = str(value).strip()
+    try:
+        return dt.date.fromisoformat(s[:10]).isoformat()
+    except ValueError:
+        pass
+    for fmt in ("%m/%d/%Y", "%d/%m/%Y", "%m/%d/%y", "%d-%b-%y", "%d-%b-%Y"):
+        try:
+            return dt.datetime.strptime(s, fmt).date().isoformat()
+        except ValueError:
+            continue
+    return s
+
+
 def merge_csv(path: Path, rows: list, key: str, fields: list) -> int:
+    norm = iso_date if key in ("date", "bill_date") else str
     existing = {}
     if path.exists():
-        with path.open(newline="", encoding="utf-8") as f:
+        # utf-8-sig: Excel may add a byte-order mark when it re-saves the file
+        with path.open(newline="", encoding="utf-8-sig") as f:
             for r in csv.DictReader(f):
-                existing[r[key]] = r
+                if r.get(key):
+                    k = norm(r[key])
+                    r[key] = k
+                    existing[k] = r
     before = len(existing)
     for r in rows:
-        existing[str(r[key])] = {k: r.get(k, "") for k in fields}
+        k = norm(r[key])
+        existing[k] = {**{f: r.get(f, "") for f in fields}, key: k}
     tmp = path.with_suffix(".tmp")
     with tmp.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
